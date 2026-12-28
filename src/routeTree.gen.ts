@@ -10,33 +10,73 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as MeasureRouteImport } from './routes/measure'
+import { Route as ProductsRouteImport } from './routes/products'
+import { Route as QuoteRouteImport } from './routes/quote'
+import { Route as View360RouteImport } from './routes/view-360'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const MeasureRoute = MeasureRouteImport.update({
+  id: '/measure',
+  path: '/measure',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProductsRoute = ProductsRouteImport.update({
+  id: '/products',
+  path: '/products',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const QuoteRoute = QuoteRouteImport.update({
+  id: '/quote',
+  path: '/quote',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const View360Route = View360RouteImport.update({
+  id: '/view-360',
+  path: '/view-360',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/measure': typeof MeasureRoute
+  '/products': typeof ProductsRoute
+  '/quote': typeof QuoteRoute
+  '/view-360': typeof View360Route
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/measure': typeof MeasureRoute
+  '/products': typeof ProductsRoute
+  '/quote': typeof QuoteRoute
+  '/view-360': typeof View360Route
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/measure': typeof MeasureRoute
+  '/products': typeof ProductsRoute
+  '/quote': typeof QuoteRoute
+  '/view-360': typeof View360Route
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths: '/' | '/measure' | '/products' | '/quote' | '/view-360'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to: '/' | '/measure' | '/products' | '/quote' | '/view-360'
+  id: '__root__' | '/' | '/measure' | '/products' | '/quote' | '/view-360'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  MeasureRoute: typeof MeasureRoute
+  ProductsRoute: typeof ProductsRoute
+  QuoteRoute: typeof QuoteRoute
+  View360Route: typeof View360Route
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +88,43 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/measure': {
+      id: '/measure'
+      path: '/measure'
+      fullPath: '/measure'
+      preLoaderRoute: typeof MeasureRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/products': {
+      id: '/products'
+      path: '/products'
+      fullPath: '/products'
+      preLoaderRoute: typeof ProductsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/quote': {
+      id: '/quote'
+      path: '/quote'
+      fullPath: '/quote'
+      preLoaderRoute: typeof QuoteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/view-360': {
+      id: '/view-360'
+      path: '/view-360'
+      fullPath: '/view-360'
+      preLoaderRoute: typeof View360RouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  MeasureRoute: MeasureRoute,
+  ProductsRoute: ProductsRoute,
+  QuoteRoute: QuoteRoute,
+  View360Route: View360Route,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
