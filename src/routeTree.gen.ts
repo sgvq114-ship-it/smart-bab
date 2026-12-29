@@ -14,6 +14,7 @@ import { Route as MeasureRouteImport } from './routes/measure'
 import { Route as ProductsRouteImport } from './routes/products'
 import { Route as QuoteRouteImport } from './routes/quote'
 import { Route as View360RouteImport } from './routes/view-360'
+import { Route as ApiAdvisorRouteImport } from './routes/api/advisor'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -40,6 +41,11 @@ const View360Route = View360RouteImport.update({
   path: '/view-360',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiAdvisorRoute = ApiAdvisorRouteImport.update({
+  id: '/api/advisor',
+  path: '/api/advisor',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -47,6 +53,7 @@ export interface FileRoutesByFullPath {
   '/products': typeof ProductsRoute
   '/quote': typeof QuoteRoute
   '/view-360': typeof View360Route
+  '/api/advisor': typeof ApiAdvisorRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -54,6 +61,7 @@ export interface FileRoutesByTo {
   '/products': typeof ProductsRoute
   '/quote': typeof QuoteRoute
   '/view-360': typeof View360Route
+  '/api/advisor': typeof ApiAdvisorRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -62,13 +70,22 @@ export interface FileRoutesById {
   '/products': typeof ProductsRoute
   '/quote': typeof QuoteRoute
   '/view-360': typeof View360Route
+  '/api/advisor': typeof ApiAdvisorRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/measure' | '/products' | '/quote' | '/view-360'
+  fullPaths:
+    '/' | '/measure' | '/products' | '/quote' | '/view-360' | '/api/advisor'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/measure' | '/products' | '/quote' | '/view-360'
-  id: '__root__' | '/' | '/measure' | '/products' | '/quote' | '/view-360'
+  to: '/' | '/measure' | '/products' | '/quote' | '/view-360' | '/api/advisor'
+  id:
+    | '__root__'
+    | '/'
+    | '/measure'
+    | '/products'
+    | '/quote'
+    | '/view-360'
+    | '/api/advisor'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -77,6 +94,7 @@ export interface RootRouteChildren {
   ProductsRoute: typeof ProductsRoute
   QuoteRoute: typeof QuoteRoute
   View360Route: typeof View360Route
+  ApiAdvisorRoute: typeof ApiAdvisorRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -116,6 +134,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof View360RouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/advisor': {
+      id: '/api/advisor'
+      path: '/api/advisor'
+      fullPath: '/api/advisor'
+      preLoaderRoute: typeof ApiAdvisorRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -125,6 +150,7 @@ const rootRouteChildren: RootRouteChildren = {
   ProductsRoute: ProductsRoute,
   QuoteRoute: QuoteRoute,
   View360Route: View360Route,
+  ApiAdvisorRoute: ApiAdvisorRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

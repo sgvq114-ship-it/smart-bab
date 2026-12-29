@@ -74,7 +74,12 @@ export default function DoorScene({ visible, ...turntable }: DoorSceneProps) {
       dpr={[1, 1.75]}
       frameloop={visible ? "always" : "never"}
       camera={{ fov: 32, near: 0.5, far: 30, position: [0, 1.65, 6.2] }}
-      gl={{ alpha: true, antialias: true, toneMapping: THREE.NeutralToneMapping, toneMappingExposure: 0.74 }}
+      gl={{
+        alpha: true,
+        antialias: true,
+        toneMapping: THREE.NeutralToneMapping,
+        toneMappingExposure: 0.74,
+      }}
       style={{ touchAction: "pan-y" }}
     >
       <Environment resolution={256} environmentIntensity={1.5}>

@@ -30,14 +30,17 @@ function View360() {
   const door = findDoor(model);
 
   return (
-    <div className="grid bg-ink text-ink-foreground lg:min-h-[calc(100svh-4.5rem)] lg:grid-cols-[1.6fr_1fr]">
-      <DoorViewer door={door} className="h-[72svh] min-h-[34rem] lg:h-auto" />
-      <div className="px-5 py-10 md:px-10 lg:self-center">
+    <div className="wrap grid gap-4 py-6 lg:min-h-[calc(100svh-5rem)] lg:grid-cols-[1.5fr_1fr]">
+      <DoorViewer
+        door={door}
+        className="h-[72svh] min-h-[34rem] overflow-hidden rounded-3xl border border-border lg:h-auto lg:max-h-[56rem]"
+      />
+      <div className="py-8 lg:self-center lg:ps-8">
         <h1 className="text-4xl leading-normal font-semibold">
           <bdi>{door.name}</bdi>
         </h1>
         <p className="mt-1 text-primary">
-          {door.category} · {door.finish}
+          {door.name === door.finish ? door.category : `${door.category} · ${door.finish}`}
         </p>
         <p className="mt-4 leading-relaxed text-ink-muted">{door.description}</p>
         <Button asChild className="mt-6 h-12 px-6 text-base">
@@ -45,7 +48,7 @@ function View360() {
             اطلب سعر هذا الباب
           </Link>
         </Button>
-        <h2 className="mt-10 mb-4 text-lg font-semibold">بدّل الموديل</h2>
+        <h2 className="mt-10 mb-4 text-lg font-semibold">بدّل اللون أو الموديل</h2>
         <DoorPicker
           selected={door}
           onSelect={(id) =>

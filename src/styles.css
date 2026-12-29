@@ -7,6 +7,7 @@
  */
 @import "tailwindcss" source(none);
 @source "../src";
+@source "../node_modules/streamdown/dist/*.js";
 @import "tw-animate-css";
 
 @custom-variant dark (&:is(.dark *));
@@ -60,6 +61,8 @@
   --color-ring: var(--ring);
   --color-ring-offset-background: var(--background);
   --color-gold-deep: var(--gold-deep);
+  --color-whatsapp: var(--whatsapp);
+  --color-whatsapp-foreground: var(--whatsapp-foreground);
   --color-ink: var(--ink);
   --color-ink-soft: var(--ink-soft);
   --color-ink-foreground: var(--ink-foreground);
@@ -83,32 +86,35 @@
 }
 
 :root {
-  --radius: 0.25rem;
-  --background: oklch(0.965 0.012 80);
-  --foreground: oklch(0.2 0.012 60);
-  --card: oklch(0.99 0.006 80);
-  --card-foreground: oklch(0.2 0.012 60);
+  color-scheme: dark;
+  --radius: 0.9rem;
+  --background: oklch(0.185 0.02 50);
+  --foreground: oklch(0.965 0.012 80);
+  --card: oklch(0.235 0.022 52);
+  --card-foreground: oklch(0.965 0.012 80);
   --popover: var(--card);
   --popover-foreground: var(--card-foreground);
-  --primary: oklch(0.79 0.125 84);
-  --primary-foreground: oklch(0.18 0.015 60);
-  --secondary: oklch(0.91 0.022 78);
-  --secondary-foreground: oklch(0.2 0.012 60);
-  --muted: oklch(0.93 0.016 78);
-  --muted-foreground: oklch(0.44 0.022 65);
-  --accent: oklch(0.9 0.035 82);
-  --accent-foreground: oklch(0.2 0.012 60);
-  --destructive: oklch(0.52 0.19 28);
-  --destructive-foreground: oklch(0.98 0.005 80);
-  --border: oklch(0.85 0.022 78);
-  --input: oklch(0.72 0.025 75);
-  --ring: oklch(0.64 0.12 78);
-  --gold-deep: oklch(0.52 0.095 74);
-  --ink: oklch(0.185 0.01 60);
-  --ink-soft: oklch(0.24 0.012 60);
+  --primary: oklch(0.81 0.12 84);
+  --primary-foreground: oklch(0.2 0.02 55);
+  --secondary: oklch(0.28 0.024 54);
+  --secondary-foreground: oklch(0.965 0.012 80);
+  --muted: oklch(0.26 0.02 54);
+  --muted-foreground: oklch(0.79 0.022 76);
+  --accent: oklch(0.34 0.04 68);
+  --accent-foreground: oklch(0.97 0.012 80);
+  --destructive: oklch(0.74 0.15 28);
+  --destructive-foreground: oklch(0.2 0.02 40);
+  --border: oklch(0.36 0.026 58);
+  --input: oklch(0.46 0.03 62);
+  --ring: oklch(0.81 0.12 84);
+  --gold-deep: oklch(0.83 0.105 84);
+  --ink: oklch(0.185 0.02 50);
+  --ink-soft: oklch(0.25 0.022 52);
   --ink-foreground: oklch(0.965 0.012 80);
-  --ink-muted: oklch(0.77 0.02 78);
-  --ink-border: oklch(0.36 0.018 65);
+  --ink-muted: oklch(0.79 0.022 76);
+  --ink-border: oklch(0.36 0.026 58);
+  --whatsapp: oklch(0.74 0.19 150);
+  --whatsapp-foreground: oklch(0.2 0.05 155);
   --chart-1: oklch(0.646 0.222 41.116);
   --chart-2: oklch(0.6 0.118 184.704);
   --chart-3: oklch(0.398 0.07 227.392);
@@ -203,9 +209,32 @@
   );
 }
 
-@utility hero-shade {
-  background: linear-gradient(to left, oklch(0.185 0.01 60 / 88%) 30%, transparent 62%);
-  @media (width < 64rem) {
-    background: linear-gradient(to top, var(--ink) 38%, transparent 78%);
+@utility surface {
+  background-color: color-mix(in oklab, var(--card) 86%, transparent);
+  border: 1px solid var(--border);
+  border-radius: calc(var(--radius) + 0.75rem);
+}
+
+/* Sections rise into place as they scroll into view. */
+@utility reveal {
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      animation: rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 45%;
+    }
+  }
+}
+
+@utility panel-in {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: rise 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(3rem);
   }
 }

@@ -11,8 +11,10 @@ export async function saveQuote(quote: z.output<typeof quoteSchema>): Promise<{ 
     id,
     name: quote.name,
     phone: quote.phone,
+    governorate: quote.governorate,
     city: quote.city,
     door_count: quote.doorCount,
+    color: quote.color || null,
     finish: quote.model || null,
     notes: quote.notes || null,
   });
@@ -28,8 +30,9 @@ export async function saveQuote(quote: z.output<typeof quoteSchema>): Promise<{ 
       text: [
         `الاسم: ${quote.name}`,
         `الجوال: ${quote.phone}`,
-        `المدينة: ${quote.city}`,
+        `المنطقة: ${quote.governorate} - ${quote.city}`,
         `عدد الأبواب: ${quote.doorCount}`,
+        `اللون: ${quote.color || "غير محدد"}`,
         `الموديل: ${quote.model || "غير محدد"}`,
         `ملاحظات: ${quote.notes || "لا يوجد"}`,
       ].join("\n"),

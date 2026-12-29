@@ -34,3 +34,4 @@ use the editor.
 - The door viewer is built on three.js with the `3d-game` skill. Before any change to it, read that skill when it is in your skill list. Why: flicker, freezes and lag in a three.js scene have causes that the obvious fix misses.
 - `src/lib/doors.ts` is the single source for door models: photos, copy and 3D shape. Why: cards, viewer and quote form must stay in step.
 - Business contact details live in `src/lib/business.ts`. Why: they appear on every page.
+- `src/lib/knowledge.ts` holds the FAQ, comparison and measuring facts, used by the pages and the AI advisor (`/api/advisor`). Why: the advisor must never contradict the site.

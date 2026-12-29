@@ -5,7 +5,7 @@ import { business, whatsappLink } from "@/lib/business";
 
 export function SiteFooter() {
   return (
-    <footer className="border-t border-ink-border bg-ink text-ink-foreground">
+    <footer className="mt-16 border-t border-border bg-background/85 pb-24 text-foreground sm:pb-0">
       <div className="wrap grid gap-10 py-14 md:grid-cols-[1.2fr_1fr_1fr]">
         <img
           src={logo.url}
@@ -26,6 +26,7 @@ export function SiteFooter() {
               </li>
             ))}
             <li>{business.location}</li>
+            <li>أوقات العمل: {business.hours}</li>
           </ul>
         </div>
         <div>

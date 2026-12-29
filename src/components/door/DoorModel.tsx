@@ -197,6 +197,15 @@ function FaceDesign({ door, m }: { door: Door; m: Materials }) {
           ))}
         </>
       );
+    case "goldVertical":
+      return (
+        <>
+          <Outline y={0} w={0.68} h={1.86} strip={0.004} depth={0.0015} material={m.groove} />
+          {[0.09, 0.19].map((x) => (
+            <Inlay key={x} from={[x, -0.92]} to={[x, 0.92]} material={m.gold} />
+          ))}
+        </>
+      );
     case "armoured":
       return (
         <>

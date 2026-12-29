@@ -1,4 +1,7 @@
 - [x] Site for سمارت باب, styled after the reference
 - [x] 360 door viewer
-- [x] Quote request form that stores requests and notifies the owner
-- [ ] Use the real photos from the Facebook page (user sent the photos link; page id 61588614915647)
+- [x] Real door photos: 9 colours made from the user's showroom photos
+- [ ] Modern dark theme with a living background
+- [ ] Advisor chat button with a WhatsApp button above it
+- [ ] Quote form: Syrian region, colour, then hand over to WhatsApp with the details
+- [ ] Automatic WhatsApp reply to quote requests (waits for the user to connect a WhatsApp Business number)

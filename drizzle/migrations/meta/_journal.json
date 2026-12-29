@@ -8,6 +8,13 @@
       "when": 1798436939937,
       "tag": "0000_create_quote_requests",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1798514145475,
+      "tag": "0001_add_quote_region_color",
+      "breakpoints": true
     }
   ]
 }

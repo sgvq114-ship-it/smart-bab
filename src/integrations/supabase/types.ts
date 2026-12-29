@@ -17,9 +17,11 @@ export type Database = {
       quote_requests: {
         Row: {
           city: string
+          color: string | null
           created_at: string
           door_count: number
           finish: string | null
+          governorate: string | null
           id: string
           name: string
           notes: string | null
@@ -28,9 +30,11 @@ export type Database = {
         ComputedFields: never
         Insert: {
           city: string
+          color?: string | null
           created_at?: string
           door_count?: number
           finish?: string | null
+          governorate?: string | null
           id?: string
           name: string
           notes?: string | null
@@ -38,9 +42,11 @@ export type Database = {
         }
         Update: {
           city?: string
+          color?: string | null
           created_at?: string
           door_count?: number
           finish?: string | null
+          governorate?: string | null
           id?: string
           name?: string
           notes?: string | null

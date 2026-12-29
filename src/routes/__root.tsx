@@ -10,6 +10,8 @@ import {
 } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
 
+import { FloatingActions } from "../components/site/FloatingActions";
+import { LivingBackground } from "../components/site/LivingBackground";
 import { SiteFooter } from "../components/site/SiteFooter";
 import { SiteHeader } from "../components/site/SiteHeader";
 import appCss from "../styles.css?url";
@@ -127,11 +129,13 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
+      <LivingBackground />
       <SiteHeader />
       <main id="main">
         <Outlet />
       </main>
       <SiteFooter />
+      <FloatingActions />
     </QueryClientProvider>
   );
 }

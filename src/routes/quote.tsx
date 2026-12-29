@@ -4,6 +4,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { useState, type FormEvent, type ReactNode } from "react";
 import { z } from "zod";
 
+import { WhatsappIcon } from "@/components/site/WhatsappIcon";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -16,13 +17,16 @@ import {
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { business, whatsappLink } from "@/lib/business";
-import { doors } from "@/lib/doors";
+import { doorColors, doors, modelDoors } from "@/lib/doors";
+import { quoteMessage } from "@/lib/quote-message";
 import { quoteSchema } from "@/lib/quote-schema";
 import { submitQuote } from "@/lib/quote.functions";
+import { governorates, syria } from "@/lib/syria";
 
 const title = "اطلب عرض سعر | سمارت باب";
-const description = "أرسل عدد الأبواب والموديل ومدينتك، ويتواصل معك فريق سمارت باب.";
+const description = "اختر اللون ومنطقتك وعدد الأبواب، وتوصلنا تفاصيلك على واتساب.";
 const UNDECIDED = "لم أقرر بعد";
+const OTHER_AREA = "منطقة أخرى";
 
 export const Route = createFileRoute("/quote")({
   validateSearch: z.object({ model: z.string().optional().catch(undefined) }),
@@ -38,6 +42,12 @@ export const Route = createFileRoute("/quote")({
   }),
   component: Quote,
 });
+
+/** Opens the WhatsApp chat; the editor preview runs in a frame WhatsApp refuses to load in. */
+function openWhatsapp(link: string) {
+  if (window.self === window.top) window.location.assign(link);
+  else window.open(link, "_blank", "noopener");
+}
 
 function Field({
   id,
@@ -65,8 +75,14 @@ function Field({
 
 function Quote() {
   const { model } = Route.useSearch();
-  const initial = doors.find((door) => door.id === model)?.name ?? UNDECIDED;
-  const [choice, setChoice] = useState(initial);
+  const linked = doors.find((door) => door.id === model);
+  const [choice, setChoice] = useState(
+    linked && modelDoors.includes(linked) ? linked.name : UNDECIDED,
+  );
+  const [color, setColor] = useState(linked?.finish ?? UNDECIDED);
+  const [governorate, setGovernorate] = useState("");
+  const [area, setArea] = useState("");
+  const [link, setLink] = useState("");
   const [errors, setErrors] = useState<Record<string, string>>({});
   const send = useServerFn(submitQuote);
   const mutation = useMutation({
@@ -74,6 +90,7 @@ function Quote() {
       const result = await send({ data });
       if (!result.ok) throw new Error("not saved");
     },
+    onSuccess: (_, data) => openWhatsapp(whatsappLink(quoteMessage(data))),
   });
 
   const submit = (event: FormEvent<HTMLFormElement>) => {
@@ -81,7 +98,10 @@ function Quote() {
     if (mutation.isPending) return;
     const form = new FormData(event.currentTarget);
     const parsed = quoteSchema.safeParse({
+      city: area === OTHER_AREA ? "" : area,
       ...Object.fromEntries(form),
+      governorate,
+      color: color === UNDECIDED ? "" : color,
       model: choice === UNDECIDED ? "" : choice,
     });
     if (!parsed.success) {
@@ -93,19 +113,20 @@ function Quote() {
       return;
     }
     setErrors({});
+    setLink(whatsappLink(quoteMessage(parsed.data)));
     mutation.mutate(parsed.data);
   };
 
   const invalid = (id: string) =>
     errors[id] ? { "aria-invalid": true, "aria-describedby": `${id}-error` } : {};
-  const field = "h-12 bg-card text-base md:text-base";
+  const field = "h-12 bg-background text-base md:text-base";
 
   return (
     <div className="wrap grid gap-12 py-14 lg:grid-cols-[1fr_1.4fr] lg:py-20">
       <div>
         <h1 className="text-4xl leading-normal font-semibold">اطلب عرض سعر</h1>
         <p className="mt-3 max-w-md text-lg leading-relaxed text-muted-foreground">
-          اكتب بياناتك وعدد الأبواب، ونتواصل معك على رقمك.
+          عبّي التفاصيل، وبننقلك على واتساب برسالة جاهزة، وما عليك إلا تضغط إرسال.
         </p>
         <h2 className="mt-10 text-lg font-semibold">أو تواصل مباشرة</h2>
         <ul className="mt-3 space-y-1">
@@ -132,20 +153,36 @@ function Quote() {
           </li>
         </ul>
         <p className="mt-4 text-muted-foreground">{business.location}</p>
+        <p className="mt-1 text-muted-foreground">أوقات العمل: {business.hours}</p>
       </div>
 
       {mutation.isSuccess ? (
-        <div role="status" className="self-start border-s-4 border-primary bg-card p-8">
+        <div role="status" className="surface self-start p-8">
           <h2 className="text-2xl font-semibold">وصل طلبك</h2>
           <p className="mt-2 leading-relaxed text-muted-foreground">
-            سجلنا بياناتك، وبنتواصل معك على الرقم اللي كتبته.
+            بقي خطوة: أرسل الرسالة الجاهزة على واتساب عشان نرد عليك. إذا ما انفتح لوحده، اضغط الزر.
           </p>
-          <Button variant="outline" className="mt-6 h-11" onClick={() => mutation.reset()}>
-            إرسال طلب ثاني
-          </Button>
+          <div className="mt-6 flex flex-wrap gap-3">
+            <Button
+              asChild
+              className="h-12 bg-whatsapp px-6 text-base text-whatsapp-foreground hover:bg-whatsapp/90"
+            >
+              <a href={link} target="_blank" rel="noreferrer">
+                <WhatsappIcon className="size-5" />
+                افتح واتساب
+              </a>
+            </Button>
+            <Button variant="outline" className="h-12 px-6" onClick={() => mutation.reset()}>
+              إرسال طلب ثاني
+            </Button>
+          </div>
         </div>
       ) : (
-        <form noValidate onSubmit={submit} className="grid gap-6 sm:grid-cols-2">
+        <form
+          noValidate
+          onSubmit={submit}
+          className="surface relative grid gap-6 p-5 sm:grid-cols-2 sm:p-8"
+        >
           <Field id="name" label="الاسم" error={errors["name"]}>
             <Input
               id="name"
@@ -166,15 +203,60 @@ function Quote() {
               {...invalid("phone")}
             />
           </Field>
-          <Field id="city" label="المدينة" error={errors["city"]}>
-            <Input
-              id="city"
-              name="city"
-              autoComplete="address-level2"
-              className={field}
-              {...invalid("city")}
-            />
+          <Field id="governorate" label="المحافظة" error={errors["governorate"]}>
+            <Select
+              dir="rtl"
+              value={governorate}
+              onValueChange={(value) => {
+                setGovernorate(value);
+                setArea("");
+              }}
+            >
+              <SelectTrigger
+                id="governorate"
+                className={`${field} w-full`}
+                {...invalid("governorate")}
+              >
+                <SelectValue placeholder="اختر المحافظة" />
+              </SelectTrigger>
+              <SelectContent>
+                {governorates.map((name) => (
+                  <SelectItem key={name} value={name}>
+                    {name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </Field>
+          <div className="space-y-3">
+            <Field
+              id={area === OTHER_AREA ? "area" : "city"}
+              label="المنطقة"
+              error={area === OTHER_AREA ? undefined : errors["city"]}
+            >
+              <Select dir="rtl" value={area} onValueChange={setArea} disabled={!governorate}>
+                <SelectTrigger
+                  id={area === OTHER_AREA ? "area" : "city"}
+                  className={`${field} w-full`}
+                  {...(area === OTHER_AREA ? {} : invalid("city"))}
+                >
+                  <SelectValue placeholder={governorate ? "اختر المنطقة" : "اختر المحافظة أولاً"} />
+                </SelectTrigger>
+                <SelectContent>
+                  {[...(syria[governorate] ?? []), OTHER_AREA].map((name) => (
+                    <SelectItem key={name} value={name}>
+                      {name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </Field>
+            {area === OTHER_AREA && (
+              <Field id="city" label="اسم منطقتك" error={errors["city"]}>
+                <Input id="city" name="city" className={field} {...invalid("city")} />
+              </Field>
+            )}
+          </div>
           <Field id="doorCount" label="عدد الأبواب" error={errors["doorCount"]}>
             <Input
               id="doorCount"
@@ -186,30 +268,67 @@ function Quote() {
               {...invalid("doorCount")}
             />
           </Field>
-          <div className="sm:col-span-2">
-            <Field id="model" label="الموديل" error={errors["model"]}>
-              <Select dir="rtl" value={choice} onValueChange={setChoice}>
-                <SelectTrigger id="model" className={`${field} w-full`}>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value={UNDECIDED}>{UNDECIDED}</SelectItem>
-                  {doors.map((door) => (
-                    <SelectItem key={door.id} value={door.name}>
-                      <bdi>{door.name}</bdi> - {door.finish}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </Field>
-          </div>
+          <Field id="model" label="الموديل (اختياري)" error={errors["model"]}>
+            <Select
+              dir="rtl"
+              value={choice}
+              onValueChange={(name) => {
+                setChoice(name);
+                const finish = modelDoors.find((door) => door.name === name)?.finish;
+                if (finish) setColor(finish);
+              }}
+            >
+              <SelectTrigger id="model" className={`${field} w-full`}>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value={UNDECIDED}>{UNDECIDED}</SelectItem>
+                {modelDoors.map((door) => (
+                  <SelectItem key={door.id} value={door.name}>
+                    <bdi>{door.name}</bdi> - {door.finish}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </Field>
+          <fieldset className="sm:col-span-2">
+            <legend className="text-sm font-medium">لون الباب</legend>
+            <div className="mt-3 flex flex-wrap gap-2">
+              {[{ name: UNDECIDED, wood: null }, ...doorColors].map(({ name, wood }) => (
+                <label
+                  key={name}
+                  className="flex min-h-11 cursor-pointer items-center gap-2.5 rounded-full border border-input bg-background py-1.5 ps-2 pe-4 text-sm transition-colors hover:border-primary has-checked:border-primary has-checked:bg-accent has-focus-visible:outline-2 has-focus-visible:outline-ring"
+                >
+                  <input
+                    type="radio"
+                    name="color"
+                    value={name}
+                    checked={color === name}
+                    onChange={() => setColor(name)}
+                    className="sr-only"
+                  />
+                  {wood ? (
+                    <span
+                      className="size-7 rounded-full border border-input"
+                      style={{
+                        background: `repeating-linear-gradient(90deg, ${wood.base} 0 4px, color-mix(in oklab, ${wood.base} 78%, ${wood.grain}) 4px 6px)`,
+                      }}
+                    />
+                  ) : (
+                    <span className="size-7 rounded-full border border-dashed border-input" />
+                  )}
+                  {name}
+                </label>
+              ))}
+            </div>
+          </fieldset>
           <div className="sm:col-span-2">
             <Field id="notes" label="القياسات أو ملاحظات (اختياري)" error={errors["notes"]}>
               <Textarea
                 id="notes"
                 name="notes"
                 rows={4}
-                className="bg-card text-base md:text-base"
+                className="bg-background text-base md:text-base"
                 {...invalid("notes")}
               />
             </Field>
@@ -221,11 +340,15 @@ function Quote() {
           <div className="sm:col-span-2">
             {mutation.isError && (
               <p role="alert" className="mb-4 text-destructive">
-                ما وصل الطلب. حاول مرة ثانية أو راسلنا على واتساب.
+                ما انحفظ الطلب عندنا. حاول مرة ثانية، أو{" "}
+                <a href={link} target="_blank" rel="noreferrer" className="underline">
+                  أرسل تفاصيلك على واتساب
+                </a>
+                .
               </p>
             )}
             <Button type="submit" disabled={mutation.isPending} className="h-12 px-8 text-base">
-              {mutation.isPending ? "جاري الإرسال…" : "أرسل الطلب"}
+              {mutation.isPending ? "جاري الإرسال…" : "أرسل الطلب على واتساب"}
             </Button>
           </div>
         </form>
